@@ -83,7 +83,8 @@ require_file "$polywave_home/config/audit-hooks.json"
 require_file "$polywave_home/config/audit-codex-config.toml"
 pass "installed Polywave skill, disclosure assets, agents, hooks, and config templates exist"
 
-python3 - "$repo_root/agents" <<'PY2'
+if python3 -c 'import tomllib' >/dev/null 2>&1; then
+  python3 - "$repo_root/agents" <<'PY2'
 import sys
 import tomllib
 from pathlib import Path
@@ -91,7 +92,10 @@ for path in sorted(Path(sys.argv[1]).glob('polywave-*.toml')):
     with path.open('rb') as f:
         tomllib.load(f)
 PY2
-pass "repository agent TOMLs parse cleanly"
+  pass "repository agent TOMLs parse cleanly"
+else
+  warn "python3 lacks tomllib (< 3.11); skipped repository agent TOML parse validation"
+fi
 
 if [[ -f "$config_file" ]]; then
   require_grep '^[[:space:]]*hooks[[:space:]]*=[[:space:]]*true[[:space:]]*$' "$config_file" "Codex hooks feature is enabled"
