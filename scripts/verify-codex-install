@@ -3,6 +3,7 @@ set -euo pipefail
 
 codex_home="${CODEX_HOME:-$HOME/.codex}"
 config_file="${CODEX_CONFIG_FILE:-$codex_home/config.toml}"
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 polywave_home="$codex_home/polywave"
 skill_file="$codex_home/skills/polywave/SKILL.md"
 agent_files=(
@@ -82,10 +83,11 @@ require_file "$polywave_home/config/audit-hooks.json"
 require_file "$polywave_home/config/audit-codex-config.toml"
 pass "installed Polywave skill, disclosure assets, agents, hooks, and config templates exist"
 
-python3 - <<'PY2'
+python3 - "$repo_root/agents" <<'PY2'
+import sys
 import tomllib
 from pathlib import Path
-for path in sorted(Path('/Users/dayna.blackwell/code/polywave-codex/agents').glob('polywave-*.toml')):
+for path in sorted(Path(sys.argv[1]).glob('polywave-*.toml')):
     with path.open('rb') as f:
         tomllib.load(f)
 PY2
